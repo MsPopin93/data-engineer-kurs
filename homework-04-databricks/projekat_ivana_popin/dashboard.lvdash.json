@@ -1,0 +1,603 @@
+{
+  "datasets": [
+    {
+      "name": "40a3457b",
+      "displayName": "dim_datum",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.projekat_modeled.dim_datum",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "Count(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8e57cc3b",
+      "displayName": "dim_prodavnica",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.projekat_modeled.dim_prodavnica",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "e8cef635",
+      "displayName": "prihod_po_danu",
+      "queryLines": [
+        "SELECT\r\n",
+        "  datum,\r\n",
+        "  prodavnica,\r\n",
+        "  round(SUM(iznos),2) AS ukupan_iznos\r\n",
+        "FROM workspace.projekat_modeled.fact_prodaja\r\n",
+        "GROUP BY datum, prodavnica\r\n",
+        "ORDER BY datum"
+      ]
+    },
+    {
+      "name": "90da8486",
+      "displayName": "prihod_po_prodavnici",
+      "queryLines": [
+        "SELECT\r\n",
+        "  prodavnica,\r\n",
+        "  datum,\r\n",
+        "  round(SUM(iznos),2) AS ukupan_prihod\r\n",
+        "FROM workspace.projekat_modeled.fact_prodaja\r\n",
+        "GROUP BY prodavnica, datum\r\n",
+        "ORDER BY ukupan_prihod DESC"
+      ]
+    },
+    {
+      "name": "9f96ff47",
+      "displayName": "top10_proizvoda",
+      "queryLines": [
+        "\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "  p.naziv,\r\n",
+        "  f.prodavnica,\r\n",
+        "  f.datum,\r\n",
+        "  SUM(f.kolicina) AS broj_komada\r\n",
+        "FROM workspace.projekat_modeled.fact_prodaja AS f\r\n",
+        "JOIN workspace.projekat_modeled.dim_proizvod AS p   ON f.product_id = p.product_id\r\n",
+        "GROUP BY p.naziv, f.prodavnica, f.datum"
+      ]
+    },
+    {
+      "name": "c7561a84",
+      "displayName": "udeo_kategorija",
+      "queryLines": [
+        "SELECT\r\n",
+        "  p.kategorija,\r\n",
+        "  f.prodavnica,\r\n",
+        "  f.datum,\r\n",
+        "  round(SUM(f.iznos),2) AS prihod\r\n",
+        "FROM workspace.projekat_modeled.fact_prodaja AS f\r\n",
+        "JOIN workspace.projekat_modeled.dim_proizvod AS p   ON f.product_id = p.product_id\r\n",
+        "GROUP BY p.kategorija, f.prodavnica, f.datum"
+      ]
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "dim_datum",
+          "datasetName": "40a3457b"
+        },
+        {
+          "name": "dim_prodavnica",
+          "datasetName": "8e57cc3b"
+        },
+        {
+          "name": "Untitled_dataset",
+          "datasetName": "e8cef635"
+        },
+        {
+          "name": "Untitled_dataset_1",
+          "datasetName": "90da8486"
+        },
+        {
+          "name": "Untitled_dataset_2",
+          "datasetName": "9f96ff47"
+        },
+        {
+          "name": "Untitled_dataset_3",
+          "datasetName": "c7561a84"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "dim_datum_Untitled_dataset",
+          "from": "dim_datum",
+          "to": "Untitled_dataset",
+          "on": "`dim_datum`.`datum` = `Untitled_dataset`.`datum`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_datum_Untitled_dataset_2",
+          "from": "dim_datum",
+          "to": "Untitled_dataset_2",
+          "on": "`dim_datum`.`datum` = `Untitled_dataset_2`.`datum`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_datum_Untitled_dataset_3",
+          "from": "dim_datum",
+          "to": "Untitled_dataset_3",
+          "on": "`dim_datum`.`datum` = `Untitled_dataset_3`.`datum`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_prodavnica_Untitled_dataset_2",
+          "from": "dim_prodavnica",
+          "to": "Untitled_dataset_2",
+          "on": "`dim_prodavnica`.`prodavnica` = `Untitled_dataset_2`.`prodavnica`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_prodavnica_Untitled_dataset_3",
+          "from": "dim_prodavnica",
+          "to": "Untitled_dataset_3",
+          "on": "`dim_prodavnica`.`prodavnica` = `Untitled_dataset_3`.`prodavnica`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_prodavnica_Untitled_dataset_1",
+          "from": "dim_prodavnica",
+          "to": "Untitled_dataset_1",
+          "on": "`dim_prodavnica`.`prodavnica` = `Untitled_dataset_1`.`prodavnica`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_datum_Untitled_dataset_1",
+          "from": "dim_datum",
+          "to": "Untitled_dataset_1",
+          "on": "`dim_datum`.`datum` = `Untitled_dataset_1`.`datum`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        },
+        {
+          "name": "dim_prodavnica_Untitled_dataset",
+          "from": "dim_prodavnica",
+          "to": "Untitled_dataset",
+          "on": "`dim_prodavnica`.`prodavnica` = `Untitled_dataset`.`prodavnica`",
+          "cardinality": "CARDINALITY_MANY_TO_ONE"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "220a8809",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "prihod-po-danu",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Untitled_dataset__datum",
+                      "expression": "`Untitled_dataset`.`datum`"
+                    },
+                    {
+                      "name": "sum(Untitled_dataset__ukupan_iznos)",
+                      "expression": "SUM(`Untitled_dataset`.`ukupan_iznos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "prihod\\_po\\_danu",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "lineShape": "linear"
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "Untitled_dataset__datum",
+                  "displayName": "Datum",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(Untitled_dataset__ukupan_iznos)",
+                  "displayName": "Ukupan_iznos",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": []
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "prihod-po-prodavnici",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Untitled_dataset_1__prodavnica",
+                      "expression": "`Untitled_dataset_1`.`prodavnica`"
+                    },
+                    {
+                      "name": "sum(Untitled_dataset_1__ukupan_prihod)",
+                      "expression": "SUM(`Untitled_dataset_1`.`ukupan_prihod`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "prihod\\_po\\_prodavnici",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Untitled_dataset_1__prodavnica",
+                  "displayName": "Prodavnica",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(Untitled_dataset_1__ukupan_prihod)",
+                  "displayName": "Ukupan_prihod",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "top10-proizvoda",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(Untitled_dataset_2__broj_komada)",
+                      "expression": "SUM(`Untitled_dataset_2`.`broj_komada`)"
+                    },
+                    {
+                      "name": "Untitled_dataset_2__naziv",
+                      "expression": "`Untitled_dataset_2`.`naziv`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "top10\\_proizvoda",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(Untitled_dataset_2__broj_komada)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Broj_komada",
+                  "scale": {
+                    "type": "quantitative",
+                    "reverse": false
+                  }
+                },
+                "y": {
+                  "fieldName": "Untitled_dataset_2__naziv",
+                  "displayName": "Naziv_proizvoda",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "udeo-kategorija",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(Untitled_dataset_3__prihod)",
+                      "expression": "SUM(`Untitled_dataset_3`.`prihod`)"
+                    },
+                    {
+                      "name": "Untitled_dataset_3__kategorija",
+                      "expression": "`Untitled_dataset_3`.`kategorija`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "udeo\\_kategorija",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(Untitled_dataset_3__prihod)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Untitled_dataset_3__kategorija",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "446f4e8f",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "232872d6",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc7f0b31159984fc81323a651fa8/datasets/01f1fc7f1dba1f26b3da7074f1d16530_datum",
+                "query": {
+                  "datasetName": "40a3457b",
+                  "fields": [
+                    {
+                      "name": "datum",
+                      "expression": "`datum`"
+                    },
+                    {
+                      "name": "datum_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "range": {
+                    "dataType": "DATE",
+                    "min": {
+                      "value": "2024-03-01T00:00:00.000"
+                    },
+                    "max": {
+                      "value": "2024-03-06T23:59:59.999"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "showDescription": false
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "datum",
+                    "queryName": "dashboards/01f1fc7f0b31159984fc81323a651fa8/datasets/01f1fc7f1dba1f26b3da7074f1d16530_datum"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "87472ee8",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc7f0b31159984fc81323a651fa8/datasets/01f1fc7f1e2c104bbf9e773f49f312a5_prodavnica",
+                "query": {
+                  "datasetName": "8e57cc3b",
+                  "fields": [
+                    {
+                      "name": "prodavnica",
+                      "expression": "`prodavnica`"
+                    },
+                    {
+                      "name": "prodavnica_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "prodavnica",
+                    "queryName": "dashboards/01f1fc7f0b31159984fc81323a651fa8/datasets/01f1fc7f1e2c104bbf9e773f49f312a5_prodavnica"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

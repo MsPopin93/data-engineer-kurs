@@ -1,0 +1,59 @@
+resources:
+  jobs:
+    market_plus_projekat:
+      name: market_plus_projekat
+      email_notifications:
+        on_failure:
+          - ivana.popin93@gmail.com
+      tasks:
+        - task_key: kreiranje_sema_i_volumena
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/priprema_sema_i_volumena
+            source: WORKSPACE
+        - task_key: ucitavanje_file_u_raw_tabele
+          depends_on:
+            - task_key: kreiranje_sema_i_volumena
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/01_raw
+            source: WORKSPACE
+        - task_key: ucitavanje_u_refined_kupce
+          depends_on:
+            - task_key: ucitavanje_file_u_raw_tabele
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/02_refined_kupci
+            source: WORKSPACE
+        - task_key: ucitavanje_u_refined_prodaja
+          depends_on:
+            - task_key: ucitavanje_file_u_raw_tabele
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/02_refined_prodaja
+            source: WORKSPACE
+        - task_key: ucitavanje_u_refined_proizvodi
+          depends_on:
+            - task_key: ucitavanje_file_u_raw_tabele
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/02_refined_proizvodi
+            source: WORKSPACE
+        - task_key: Izvestaj
+          depends_on:
+            - task_key: ucitavanje_u_refined_kupce
+            - task_key: ucitavanje_u_refined_prodaja
+            - task_key: ucitavanje_u_refined_proizvodi
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/03_model
+            source: WORKSPACE
+        - task_key: odrzavanje
+          depends_on:
+            - task_key: Izvestaj
+          notebook_task:
+            notebook_path: /Workspace/Users/ivana.popin93@gmail.com/data-engineer-kurs/homework-04-databricks/projekat_ivana_popin/04_odrzavanje
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/ivana.popin93@gmail.com
+      triggers:
+        - pause_status: PAUSED
+          periodic:
+            interval: 2
+            unit: MINUTES
